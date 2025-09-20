@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Study Planner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .task-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .task-input input, .task-input button {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .task-input input[type="date"] {
+      flex: 1;
+    }
+
+    .task-input input[type="text"] {
+      flex: 2;
+    }
+
+    .task-input button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .task-input button:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 5px solid #007bff;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .actions button {
+      margin-left: 6px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .complete-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .progress-container {
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background: #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 20px;
+    }
+
+    .progress {
+      height: 100%;
+      background: #28a745;
+      width: 0;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📚 Smart Study Planner</h1>
+
+    <!-- Input Section -->
+    <div class="task-input">
+      <input type="text" id="taskName" placeholder="Enter subject / task">
+      <input type="date" id="taskDate">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <label><b>Progress:</b></label>
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    // Render tasks
+    function renderTasks() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+      
+      // sort by date
+      tasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span class="${task.completed ? 'completed' : ''}">
+            ${task.name} - <small>Due: ${task.date}</small>
+          </span>
+          <div class="actions">
+            <button class="complete-btn" onclick="toggleComplete(${index})">✔</button>
+            <button class="delete-btn" onclick="deleteTask(${index})">✖</button>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+
+      // update progress
+      updateProgress();
+
+      // save to storage
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Add task
+    function addTask() {
+      const name = document.getElementById("taskName").value;
+      const date = document.getElementById("taskDate").value;
+      if (!name || !date) {
+        alert("Please enter task and date!");
+        return;
+      }
+      tasks.push({ name, date, completed: false });
+      document.getElementById("taskName").value = "";
+      document.getElementById("taskDate").value = "";
+      renderTasks();
+    }
+
+    // Mark complete
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    // Delete task
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    // Update progress
+    function updateProgress() {
+      const progress = document.getElementById("progress");
+      if (tasks.length === 0) {
+        progress.style.width = "0%";
+        return;
+      }
+      const completed = tasks.filter(t => t.completed).length;
+      const percent = (completed / tasks.length) * 100;
+      progress.style.width = percent + "%";
+    }
+
+    
+    function checkReminders() {
+      const today = new Date().toISOString().split("T")[0];
+      tasks.forEach(task => {
+        if (task.date === today && !task.completed) {
+          alert(`Reminder: Task "${task.name}" is due today!`);
+        }
+      });
+    }
+
+    renderTasks();
+   
+    checkReminders();
+  </script>
+</body>
+</html>
